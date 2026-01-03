@@ -2,6 +2,8 @@
 
 A smart addon for IC Script Hub that provides intelligent controls for leveling champions using formation hotkeys (F1-F12).
 
+![Champion Level Panel](ChampLevelPanel.png)
+
 > **Note:** This addon was created with AI assistance as a community contribution to the Idle Champions scripting ecosystem.
 
 ## Features

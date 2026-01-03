@@ -1,0 +1,14 @@
+{
+    "Name":"Champion Level Panel",
+    "Version": "v0.1.0",
+    "Includes" : "IC_ChampLevelPanel_Includes.ahk",
+    "Author" : "Trevor",
+    "Url" : "",
+    "Info" : "Simple control panel for leveling champions with one-click gold spending and continuous auto-leveling",
+    "Dependencies" : [
+        {
+            "Name":"IC Core",
+            "Version":"v0.1.0"
+        }
+    ]
+}

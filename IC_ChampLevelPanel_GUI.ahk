@@ -131,8 +131,12 @@ Gui, ICScriptHub:Add, Text, x+10 w80 vIC_ChampLevelPanel_CalcResult3,
 Gui, ICScriptHub:Add, Text, x+5 w40, total
 Gui, ICScriptHub:Add, Text, x+10 w20 vIC_ChampLevelPanel_CalcStar3,
 
-; Calculate button
+
+Gui, ICScriptHub:Add, Text, x15 y+15 w450 h2 0x10
+
+; Calculate and Clear buttons side by side
 Gui, ICScriptHub:Add, Button, x15 y+10 w100 h25 gIC_ChampLevelPanel_CalcChanged, Calculate
+Gui, ICScriptHub:Add, Button, x+10 w100 h25 gIC_ChampLevelPanel_ClearCalc, Clear
 
 ; ############################################################
 ;           Finish Initialization After GUI Ready
@@ -201,5 +205,10 @@ return
 ; Calculator change handler - recalculates all slots when any input changes
 IC_ChampLevelPanel_CalcChanged:
     g_ChampLevelPanel.RecalculateAllSlots()
+return
+
+; Clear calculator - clears all input fields and results
+IC_ChampLevelPanel_ClearCalc:
+    g_ChampLevelPanel.ClearAllSlots()
 return
 

@@ -305,4 +305,27 @@ class IC_ChampLevelPanel_Component
             GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcStar%slotNum%, %star%
         }
     }
+    
+    ; ------------------------------------------------------------------------
+    ; Method: ClearAllSlots
+    ; ------------------------------------------------------------------------
+    ; Clears all calculator input fields and results.
+    ; Called when Clear button is clicked.
+    ; ------------------------------------------------------------------------
+    ClearAllSlots()
+    {
+        ; Safety: Don't process during initial GUI construction
+        if (!this.IsInitialized)
+            return
+        
+        ; Clear all input fields and results
+        Loop, % this.MAX_CALC_SLOTS
+        {
+            slotNum := A_Index
+            GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcStacks%slotNum%,
+            GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcPercent%slotNum%,
+            GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcResult%slotNum%,
+            GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcStar%slotNum%,
+        }
+    }
 }

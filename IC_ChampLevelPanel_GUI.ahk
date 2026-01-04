@@ -89,88 +89,59 @@ GUIFunctions.AddToolTip("IC_ChampLevelPanel_RefreshFormation", "Auto-select only
 ; Separator
 Gui, ICScriptHub:Add, Text, x15 y+15 w450 h2 0x10
 
-; Multiplicative Stacking Calculator
-Gui, ICScriptHub:Font, w700
-Gui, ICScriptHub:Add, Text, x15 y+15, Multiplicative Stacking Calculator
-Gui, ICScriptHub:Font, w400
-Gui, ICScriptHub:Font, s8
-Gui, ICScriptHub:Add, Text, x15 y+5 w450, Calculate total bonus from stacking percentages (e.g., 5 stacks of 102.5`% each)
-Gui, ICScriptHub:Font, s9
+; Calculator Slot 1 (no title needed - layout is self-explanatory)
+Gui, ICScriptHub:Add, GroupBox, x15 y+10 w450 h50, Calculation 1
+GUIFunctions.UseThemeTextColor("InputBoxTextColor")
+Gui, ICScriptHub:Add, Edit, xp+10 yp+20 w50 vIC_ChampLevelPanel_CalcStacks1, 
+GUIFunctions.UseThemeTextColor("DefaultTextColor")
+Gui, ICScriptHub:Add, Text, x+5 yp+3, stacks x
+GUIFunctions.UseThemeTextColor("InputBoxTextColor")
+Gui, ICScriptHub:Add, Edit, x+5 yp-3 w50 vIC_ChampLevelPanel_CalcPercent1, 
+GUIFunctions.UseThemeTextColor("DefaultTextColor")
+Gui, ICScriptHub:Add, Text, x+5 yp+3, `% =
+Gui, ICScriptHub:Add, Text, x+10 w80 vIC_ChampLevelPanel_CalcResult1,
+Gui, ICScriptHub:Add, Text, x+5 w40, total
+Gui, ICScriptHub:Add, Text, x+10 w20 vIC_ChampLevelPanel_CalcStar1,
 
-; Input fields
-Gui, ICScriptHub:Add, Text, x15 y+10, Stacks:
+; Calculator Slot 2
+Gui, ICScriptHub:Add, GroupBox, x15 y+5 w450 h50, Calculation 2
 GUIFunctions.UseThemeTextColor("InputBoxTextColor")
-Gui, ICScriptHub:Add, Edit, x+10 yp-3 w60 vIC_ChampLevelPanel_CalcStacks, 
+Gui, ICScriptHub:Add, Edit, xp+10 yp+20 w50 vIC_ChampLevelPanel_CalcStacks2, 
 GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+15 yp+3, Percentage per stack:
+Gui, ICScriptHub:Add, Text, x+5 yp+3, stacks x
 GUIFunctions.UseThemeTextColor("InputBoxTextColor")
-Gui, ICScriptHub:Add, Edit, x+10 yp-3 w60 vIC_ChampLevelPanel_CalcPercent, 
+Gui, ICScriptHub:Add, Edit, x+5 yp-3 w50 vIC_ChampLevelPanel_CalcPercent2, 
 GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+5 yp+3, `%
+Gui, ICScriptHub:Add, Text, x+5 yp+3, `% =
+Gui, ICScriptHub:Add, Text, x+10 w80 vIC_ChampLevelPanel_CalcResult2,
+Gui, ICScriptHub:Add, Text, x+5 w40, total
+Gui, ICScriptHub:Add, Text, x+10 w20 vIC_ChampLevelPanel_CalcStar2,
+
+; Calculator Slot 3
+Gui, ICScriptHub:Add, GroupBox, x15 y+5 w450 h50, Calculation 3
+GUIFunctions.UseThemeTextColor("InputBoxTextColor")
+Gui, ICScriptHub:Add, Edit, xp+10 yp+20 w50 vIC_ChampLevelPanel_CalcStacks3, 
+GUIFunctions.UseThemeTextColor("DefaultTextColor")
+Gui, ICScriptHub:Add, Text, x+5 yp+3, stacks x
+GUIFunctions.UseThemeTextColor("InputBoxTextColor")
+Gui, ICScriptHub:Add, Edit, x+5 yp-3 w50 vIC_ChampLevelPanel_CalcPercent3, 
+GUIFunctions.UseThemeTextColor("DefaultTextColor")
+Gui, ICScriptHub:Add, Text, x+5 yp+3, `% =
+Gui, ICScriptHub:Add, Text, x+10 w80 vIC_ChampLevelPanel_CalcResult3,
+Gui, ICScriptHub:Add, Text, x+5 w40, total
+Gui, ICScriptHub:Add, Text, x+10 w20 vIC_ChampLevelPanel_CalcStar3,
 
 ; Calculate button
-Gui, ICScriptHub:Add, Button, x15 y+10 w100 h25 gIC_ChampLevelPanel_Calculate, Calculate
-Gui, ICScriptHub:Add, Button, x+10 w100 h25 gIC_ChampLevelPanel_ClearCalc, Clear History
+Gui, ICScriptHub:Add, Button, x15 y+10 w100 h25 gIC_ChampLevelPanel_CalcChanged, Calculate
 
-; History display
-Gui, ICScriptHub:Add, Text, x15 y+15 w450 h2 0x10
-Gui, ICScriptHub:Font, s8
-Gui, ICScriptHub:Add, Text, x15 y+10, Recent Calculations (highest marked with *, check to pin):
-Gui, ICScriptHub:Font, s9
+; ############################################################
+;           Finish Initialization After GUI Ready
+; ############################################################
+; CRITICAL: This must happen BEFORE any label handlers (label:)
+; In AHK v1, the auto-execute section ends at the first label
+; So this MUST come before the button handlers!
 
-; History item 1 - built from multiple colored text controls
-Gui, ICScriptHub:Add, Checkbox, x15 y+5 vIC_ChampLevelPanel_Pin1 gIC_ChampLevelPanel_PinChanged, 
-GUIFunctions.UseThemeTextColor("DefaultTextColor")  ; Star in default color
-Gui, ICScriptHub:Add, Text, x+5 yp+3 w20 vIC_ChampLevelPanel_Star1,
-GUIFunctions.UseThemeTextColor("DefaultTextColor")  ; Number in default
-Gui, ICScriptHub:Add, Text, x+0 w30 vIC_ChampLevelPanel_Num1,
-GUIFunctions.UseThemeTextColor("SpecialTextColor1")  ; "stacks x" in green
-Gui, ICScriptHub:Add, Text, x+0 w60 vIC_ChampLevelPanel_Label1a, stacks x
-GUIFunctions.UseThemeTextColor("DefaultTextColor")  ; Percentage in default
-Gui, ICScriptHub:Add, Text, x+0 w50 vIC_ChampLevelPanel_Pct1,
-GUIFunctions.UseThemeTextColor("SpecialTextColor1")  ; "=" in green
-Gui, ICScriptHub:Add, Text, x+0 w20 vIC_ChampLevelPanel_Label1b, =
-GUIFunctions.UseThemeTextColor("DefaultTextColor")  ; Total in default
-Gui, ICScriptHub:Add, Text, x+0 w80 vIC_ChampLevelPanel_Total1,
-GUIFunctions.UseThemeTextColor("SpecialTextColor1")  ; "total" in green
-Gui, ICScriptHub:Add, Text, x+0 w40 vIC_ChampLevelPanel_Label1c, total
-GUIFunctions.UseThemeTextColor("DefaultTextColor")
-
-; History item 2
-Gui, ICScriptHub:Add, Checkbox, x15 y+5 vIC_ChampLevelPanel_Pin2 gIC_ChampLevelPanel_PinChanged, 
-GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+5 yp+3 w20 vIC_ChampLevelPanel_Star2,
-GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+0 w30 vIC_ChampLevelPanel_Num2,
-GUIFunctions.UseThemeTextColor("SpecialTextColor1")
-Gui, ICScriptHub:Add, Text, x+0 w60 vIC_ChampLevelPanel_Label2a, stacks x
-GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+0 w50 vIC_ChampLevelPanel_Pct2,
-GUIFunctions.UseThemeTextColor("SpecialTextColor1")
-Gui, ICScriptHub:Add, Text, x+0 w20 vIC_ChampLevelPanel_Label2b, =
-GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+0 w80 vIC_ChampLevelPanel_Total2,
-GUIFunctions.UseThemeTextColor("SpecialTextColor1")
-Gui, ICScriptHub:Add, Text, x+0 w40 vIC_ChampLevelPanel_Label2c, total
-GUIFunctions.UseThemeTextColor("DefaultTextColor")
-
-; History item 3
-Gui, ICScriptHub:Add, Checkbox, x15 y+5 vIC_ChampLevelPanel_Pin3 gIC_ChampLevelPanel_PinChanged, 
-GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+5 yp+3 w20 vIC_ChampLevelPanel_Star3,
-GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+0 w30 vIC_ChampLevelPanel_Num3,
-GUIFunctions.UseThemeTextColor("SpecialTextColor1")
-Gui, ICScriptHub:Add, Text, x+0 w60 vIC_ChampLevelPanel_Label3a, stacks x
-GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+0 w50 vIC_ChampLevelPanel_Pct3,
-GUIFunctions.UseThemeTextColor("SpecialTextColor1")
-Gui, ICScriptHub:Add, Text, x+0 w20 vIC_ChampLevelPanel_Label3b, =
-GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+0 w80 vIC_ChampLevelPanel_Total3,
-GUIFunctions.UseThemeTextColor("SpecialTextColor1")
-Gui, ICScriptHub:Add, Text, x+0 w40 vIC_ChampLevelPanel_Label3c, total
-GUIFunctions.UseThemeTextColor("DefaultTextColor")
+g_ChampLevelPanel.FinishInitialization()
 
 ; ############################################################
 ;                    Button Handlers
@@ -227,26 +198,8 @@ IC_ChampLevelPanel_RefreshFormation:
     IC_ChampLevelPanel_Functions.RefreshFormationCheckboxes()
 return
 
-; Calculate button
-IC_ChampLevelPanel_Calculate:
-    g_ChampLevelPanel.CalculateStacking()
+; Calculator change handler - recalculates all slots when any input changes
+IC_ChampLevelPanel_CalcChanged:
+    g_ChampLevelPanel.RecalculateAllSlots()
 return
-
-; Clear calculator history
-IC_ChampLevelPanel_ClearCalc:
-    g_ChampLevelPanel.ClearCalculatorHistory()
-return
-
-; Pin checkbox changed - check if too many are pinned
-IC_ChampLevelPanel_PinChanged:
-    g_ChampLevelPanel.CheckPinLimits()
-return
-
-; ############################################################
-;           Finish Initialization After GUI Ready
-; ############################################################
-; CRITICAL: This must be at the end of the GUI file
-; Enables component functionality after all GUI elements are created
-; This prevents spurious slider/button events during GUI construction
-g_ChampLevelPanel.FinishInitialization()
 

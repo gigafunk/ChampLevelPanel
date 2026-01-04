@@ -52,19 +52,13 @@ class IC_ChampLevelPanel_Component
     TimerFunction := ""             ; Bound method reference for timer
     IsInitialized := false          ; Prevents auto-start during load
     
-    ; Calculator state
-    CalcHistory := []               ; Last 3 calculations
-    PinCounter := 0                 ; Track pinning order for FIFO unpinning
-    NextSlotToReplace := 1          ; Rotation cursor for unpinned mode
-    
     ; Constants
-    static MAX_HISTORY_SLOTS := 3   ; Number of calculator history slots
-    static MAX_PINNED_SLOTS := 2    ; Maximum number of pinnable slots
+    static MAX_CALC_SLOTS := 3      ; Number of calculator slots
     
     ; ========================================================================
     ; Constructor
     ; ========================================================================
-    ; Initializes the component and sets up calculator history.
+    ; Initializes the component.
     ; Note: IsInitialized remains false until FinishInitialization() is called
     ; ========================================================================
     __New()
@@ -75,13 +69,6 @@ class IC_ChampLevelPanel_Component
         
         ; NOTE: IsInitialized stays false until GUI is fully constructed
         ; This prevents spurious slider change events during GUI creation
-        
-        ; Initialize empty history slots
-        ; Each slot stores: {stacks, percent, total, pinned, pinnedOrder}
-        Loop, % this.MAX_HISTORY_SLOTS
-        {
-            this.CalcHistory.Push({stacks: "", percent: "", total: "", pinned: false, pinnedOrder: 0})
-        }
     }
     
     ; ========================================================================
@@ -247,270 +234,75 @@ class IC_ChampLevelPanel_Component
     ; ========================================================================
     
     ; ------------------------------------------------------------------------
-    ; Method: CalculateStacking
+    ; Method: RecalculateAllSlots
     ; ------------------------------------------------------------------------
-    ; Calculates multiplicative stacking bonus and adds result to history.
-    ; Formula: (1 + percent/100) ^ stacks - 1, converted to percentage
+    ; Recalculates all 3 calculator slots and updates the display with star
+    ; marking for the highest result.
+    ; Called whenever any input field changes.
     ; ------------------------------------------------------------------------
-    CalculateStacking()
+    RecalculateAllSlots()
     {
-        ; Get input values from GUI
-        GuiControlGet, stacks, ICScriptHub:, IC_ChampLevelPanel_CalcStacks
-        GuiControlGet, percent, ICScriptHub:, IC_ChampLevelPanel_CalcPercent
-        
-        ; Validate that both fields have values
-        if (stacks == "" || percent == "")
-        {
-            MsgBox, Please enter both stacks and percentage values.
+        ; Safety: Don't process during initial GUI construction
+        if (!this.IsInitialized)
             return
-        }
         
-        ; Validate that stacks is a number
-        if stacks is not number
-        {
-            MsgBox, Stacks must be a number.
-            return
-        }
-        
-        ; Validate that percent is a number
-        if percent is not number
-        {
-            MsgBox, Percentage must be a number.
-            return
-        }
-        
-        ; Calculate multiplicative stacking
-        ; Example: 5 stacks of 102.5% = (1.025)^5 = 1.1314 = 13.14% total bonus
-        multiplier := (1 + (percent / 100)) ** stacks
-        totalBonus := (multiplier - 1) * 100
-        
-        ; Round to 2 decimal places for display
-        totalBonus := Round(totalBonus, 2)
-        
-        ; Create result object
-        newResult := {stacks: stacks, percent: percent, total: totalBonus, pinned: false, pinnedOrder: 0}
-        
-        ; Determine which slot to replace
-        slotToReplace := this._FindSlotToReplace()
-        
-        ; If all slots are pinned, show error and abort
-        if (slotToReplace == 0)
-        {
-            MsgBox, All history slots are pinned! Unpin at least one slot to add new calculations.
-            return
-        }
-        
-        ; Replace the selected slot
-        this.CalcHistory[slotToReplace] := newResult
-        
-        ; Update the display
-        this.UpdateCalculatorDisplay()
-    }
-    
-    ; ------------------------------------------------------------------------
-    ; Method: _FindSlotToReplace (PRIVATE)
-    ; ------------------------------------------------------------------------
-    ; Determines which history slot should be replaced with a new calculation.
-    ; Uses different logic depending on whether any slots are pinned.
-    ;
-    ; Returns:
-    ;   Integer - Slot number to replace (1-3), or 0 if all slots are pinned
-    ; ------------------------------------------------------------------------
-    _FindSlotToReplace()
-    {
-        ; Check if any slots are currently pinned
-        anyPinned := false
-        Loop, % this.MAX_HISTORY_SLOTS
-        {
-            if (this.CalcHistory[A_Index].pinned)
-            {
-                anyPinned := true
-                break
-            }
-        }
-        
-        if (anyPinned)
-        {
-            ; Pinning mode: Find first unpinned slot
-            Loop, % this.MAX_HISTORY_SLOTS
-            {
-                if (!this.CalcHistory[A_Index].pinned)
-                {
-                    return A_Index
-                }
-            }
-            
-            ; All slots are pinned
-            return 0
-        }
-        else
-        {
-            ; Normal rotation mode: Use round-robin replacement
-            slotToReplace := this.NextSlotToReplace
-            
-            ; Advance rotation cursor with wraparound
-            this.NextSlotToReplace++
-            if (this.NextSlotToReplace > this.MAX_HISTORY_SLOTS)
-                this.NextSlotToReplace := 1
-            
-            return slotToReplace
-        }
-    }
-    
-    ; ------------------------------------------------------------------------
-    ; Method: UpdateCalculatorDisplay
-    ; ------------------------------------------------------------------------
-    ; Updates the GUI to reflect current calculator history state.
-    ; Highlights the highest bonus with a star (*) indicator.
-    ; ------------------------------------------------------------------------
-    UpdateCalculatorDisplay()
-    {
-        ; Find the highest bonus among non-empty slots
         maxBonus := 0
-        for index, result in this.CalcHistory
-        {
-            if (result.total != "" && result.total > maxBonus)
-                maxBonus := result.total
-        }
+        maxSlot := 0
         
-        ; Update each history slot in the GUI
-        Loop, % this.MAX_HISTORY_SLOTS
+        ; Calculate each slot and track the highest
+        Loop, % this.MAX_CALC_SLOTS
         {
             slotNum := A_Index
-            result := this.CalcHistory[slotNum]
             
-            if (result.total == "")
+            ; Get input values from GUI
+            GuiControlGet, stacks, ICScriptHub:, IC_ChampLevelPanel_CalcStacks%slotNum%
+            GuiControlGet, percent, ICScriptHub:, IC_ChampLevelPanel_CalcPercent%slotNum%
+            
+            ; Validate inputs
+            if (stacks == "" || percent == "")
             {
-                ; Empty slot - clear all display elements
-                GuiControl, ICScriptHub:, IC_ChampLevelPanel_Star%slotNum%,
-                GuiControl, ICScriptHub:, IC_ChampLevelPanel_Num%slotNum%,
-                GuiControl, ICScriptHub:, IC_ChampLevelPanel_Pct%slotNum%,
-                GuiControl, ICScriptHub:, IC_ChampLevelPanel_Total%slotNum%,
-            }
-            else
-            {
-                ; Populated slot - display all values
-                
-                ; Star indicator (shows * for highest bonus)
-                star := (result.total == maxBonus) ? "*" : ""
-                GuiControl, ICScriptHub:, IC_ChampLevelPanel_Star%slotNum%, %star%
-                
-                ; Number of stacks
-                num := result.stacks
-                GuiControl, ICScriptHub:, IC_ChampLevelPanel_Num%slotNum%, %num%
-                
-                ; Percentage per stack
-                pct := result.percent . "%"
-                GuiControl, ICScriptHub:, IC_ChampLevelPanel_Pct%slotNum%, %pct%
-                
-                ; Total bonus
-                total := result.total . "%"
-                GuiControl, ICScriptHub:, IC_ChampLevelPanel_Total%slotNum%, %total%
+                ; Empty slot - clear result
+                GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcResult%slotNum%,
+                continue
             }
             
-            ; Update pin checkbox state
-            pinState := result.pinned ? 1 : 0
-            GuiControl, ICScriptHub:, IC_ChampLevelPanel_Pin%slotNum%, %pinState%
+            ; Validate that inputs are numbers
+            if stacks is not number
+            {
+                GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcResult%slotNum%, Invalid
+                continue
+            }
+            
+            if percent is not number
+            {
+                GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcResult%slotNum%, Invalid
+                continue
+            }
+            
+            ; Calculate multiplicative stacking
+            ; Formula: (1 + percent/100) ^ stacks - 1, converted to percentage
+            multiplier := (1 + (percent / 100)) ** stacks
+            totalBonus := (multiplier - 1) * 100
+            totalBonus := Round(totalBonus, 2)
+            
+            ; Update result display
+            resultText := totalBonus . "%"
+            GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcResult%slotNum%, %resultText%
+            
+            ; Track highest for star marking
+            if (totalBonus > maxBonus)
+            {
+                maxBonus := totalBonus
+                maxSlot := slotNum
+            }
         }
-    }
-    
-    ; ------------------------------------------------------------------------
-    ; Method: CheckPinLimits
-    ; ------------------------------------------------------------------------
-    ; Enforces the maximum pin limit (2 slots).
-    ; If 3 slots become pinned, unpins the oldest one (FIFO order).
-    ; Called when any pin checkbox changes state.
-    ; ------------------------------------------------------------------------
-    CheckPinLimits()
-    {
-        pinnedCount := 0
         
-        ; Sync checkbox states with internal state and count pins
-        Loop, % this.MAX_HISTORY_SLOTS
+        ; Update star indicators (only highest gets a star)
+        Loop, % this.MAX_CALC_SLOTS
         {
             slotNum := A_Index
-            GuiControlGet, isPinned, ICScriptHub:, IC_ChampLevelPanel_Pin%slotNum%
-            
-            ; Handle newly pinned slot
-            if (isPinned && !this.CalcHistory[slotNum].pinned)
-            {
-                this.PinCounter++
-                this.CalcHistory[slotNum].pinned := true
-                this.CalcHistory[slotNum].pinnedOrder := this.PinCounter
-            }
-            ; Handle newly unpinned slot
-            else if (!isPinned && this.CalcHistory[slotNum].pinned)
-            {
-                this.CalcHistory[slotNum].pinned := false
-                this.CalcHistory[slotNum].pinnedOrder := 0
-            }
-            
-            ; Count total pins
-            if (this.CalcHistory[slotNum].pinned)
-                pinnedCount++
+            star := (slotNum == maxSlot && maxBonus > 0) ? "*" : ""
+            GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcStar%slotNum%, %star%
         }
-        
-        ; Enforce maximum pin limit
-        if (pinnedCount > this.MAX_PINNED_SLOTS)
-        {
-            ; Find the oldest pinned slot (lowest pinnedOrder value)
-            oldestPinned := 0
-            oldestOrder := 999999
-            
-            Loop, % this.MAX_HISTORY_SLOTS
-            {
-                if (this.CalcHistory[A_Index].pinned 
-                    && this.CalcHistory[A_Index].pinnedOrder < oldestOrder)
-                {
-                    oldestOrder := this.CalcHistory[A_Index].pinnedOrder
-                    oldestPinned := A_Index
-                }
-            }
-            
-            ; Unpin the oldest slot
-            if (oldestPinned > 0)
-            {
-                this.CalcHistory[oldestPinned].pinned := false
-                this.CalcHistory[oldestPinned].pinnedOrder := 0
-                GuiControl, ICScriptHub:, IC_ChampLevelPanel_Pin%oldestPinned%, 0
-                
-                MsgBox, Maximum %MAX_PINNED_SLOTS% items can be pinned. Unpinned oldest pinned item.
-            }
-        }
-    }
-    
-    ; ------------------------------------------------------------------------
-    ; Method: ClearCalculatorHistory
-    ; ------------------------------------------------------------------------
-    ; Resets calculator history to empty state.
-    ; Clears all slots, unpins everything, and resets input fields.
-    ; ------------------------------------------------------------------------
-    ClearCalculatorHistory()
-    {
-        ; Reset history array
-        this.CalcHistory := []
-        Loop, % this.MAX_HISTORY_SLOTS
-        {
-            this.CalcHistory.Push({stacks: "", percent: "", total: "", pinned: false, pinnedOrder: 0})
-        }
-        
-        ; Reset pin tracking
-        this.PinCounter := 0
-        this.NextSlotToReplace := 1
-        
-        ; Clear all display elements
-        Loop, % this.MAX_HISTORY_SLOTS
-        {
-            slotNum := A_Index
-            GuiControl, ICScriptHub:, IC_ChampLevelPanel_Star%slotNum%,
-            GuiControl, ICScriptHub:, IC_ChampLevelPanel_Num%slotNum%,
-            GuiControl, ICScriptHub:, IC_ChampLevelPanel_Pct%slotNum%,
-            GuiControl, ICScriptHub:, IC_ChampLevelPanel_Total%slotNum%,
-            GuiControl, ICScriptHub:, IC_ChampLevelPanel_Pin%slotNum%, 0
-        }
-        
-        ; Clear input fields
-        GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcStacks,
-        GuiControl, ICScriptHub:, IC_ChampLevelPanel_CalcPercent,
     }
 }

@@ -94,7 +94,7 @@ Gui, ICScriptHub:Add, GroupBox, x15 y+10 w450 h50, Calculation 1
 GUIFunctions.UseThemeTextColor("InputBoxTextColor")
 Gui, ICScriptHub:Add, Edit, xp+10 yp+20 w50 vIC_ChampLevelPanel_CalcStacks1, 
 GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+5 yp+3, stacks x
+Gui, ICScriptHub:Add, Text, x+5 yp+3, stacks of
 GUIFunctions.UseThemeTextColor("InputBoxTextColor")
 Gui, ICScriptHub:Add, Edit, x+5 yp-3 w50 vIC_ChampLevelPanel_CalcPercent1, 
 GUIFunctions.UseThemeTextColor("DefaultTextColor")
@@ -108,7 +108,7 @@ Gui, ICScriptHub:Add, GroupBox, x15 y+5 w450 h50, Calculation 2
 GUIFunctions.UseThemeTextColor("InputBoxTextColor")
 Gui, ICScriptHub:Add, Edit, xp+10 yp+20 w50 vIC_ChampLevelPanel_CalcStacks2, 
 GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+5 yp+3, stacks x
+Gui, ICScriptHub:Add, Text, x+5 yp+3, stacks of
 GUIFunctions.UseThemeTextColor("InputBoxTextColor")
 Gui, ICScriptHub:Add, Edit, x+5 yp-3 w50 vIC_ChampLevelPanel_CalcPercent2, 
 GUIFunctions.UseThemeTextColor("DefaultTextColor")
@@ -122,7 +122,7 @@ Gui, ICScriptHub:Add, GroupBox, x15 y+5 w450 h50, Calculation 3
 GUIFunctions.UseThemeTextColor("InputBoxTextColor")
 Gui, ICScriptHub:Add, Edit, xp+10 yp+20 w50 vIC_ChampLevelPanel_CalcStacks3, 
 GUIFunctions.UseThemeTextColor("DefaultTextColor")
-Gui, ICScriptHub:Add, Text, x+5 yp+3, stacks x
+Gui, ICScriptHub:Add, Text, x+5 yp+3, stacks of
 GUIFunctions.UseThemeTextColor("InputBoxTextColor")
 Gui, ICScriptHub:Add, Edit, x+5 yp-3 w50 vIC_ChampLevelPanel_CalcPercent3, 
 GUIFunctions.UseThemeTextColor("DefaultTextColor")

@@ -65,6 +65,7 @@ class IC_ChampLevelPanel_Component
     ; Constructor
     ; ========================================================================
     ; Initializes the component and sets up calculator history.
+    ; Note: IsInitialized remains false until FinishInitialization() is called
     ; ========================================================================
     __New()
     {
@@ -72,8 +73,8 @@ class IC_ChampLevelPanel_Component
         ; This ensures 'this' refers to the class instance when timer fires
         this.TimerFunction := ObjBindMethod(this, "DoNextLevel")
         
-        ; Mark as initialized - prevents auto-start on load
-        this.IsInitialized := true
+        ; NOTE: IsInitialized stays false until GUI is fully constructed
+        ; This prevents spurious slider change events during GUI creation
         
         ; Initialize empty history slots
         ; Each slot stores: {stacks, percent, total, pinned, pinnedOrder}
@@ -81,6 +82,17 @@ class IC_ChampLevelPanel_Component
         {
             this.CalcHistory.Push({stacks: "", percent: "", total: "", pinned: false, pinnedOrder: 0})
         }
+    }
+    
+    ; ========================================================================
+    ; Post-Construction Initialization
+    ; ========================================================================
+    ; Called after GUI is fully constructed to enable functionality.
+    ; This prevents spurious events during GUI creation.
+    ; ========================================================================
+    FinishInitialization()
+    {
+        this.IsInitialized := true
     }
     
     ; ========================================================================
@@ -106,9 +118,10 @@ class IC_ChampLevelPanel_Component
             IC_ChampLevelPanel_Functions.InitializeKeyMaps()
             IC_ChampLevelPanel_Functions.InitializeProcess()
             
-            ; Get interval from GUI slider (in seconds, convert to ms)
-            GuiControlGet, interval, ICScriptHub:, IC_ChampLevelPanel_Interval
-            this.AutoLevelInterval := interval * 1000
+            ; Get interval from GUI slider (in tenths: 5-50 = 0.5-5.0 seconds)
+            GuiControlGet, rawInterval, ICScriptHub:, IC_ChampLevelPanel_Interval
+            intervalSeconds := rawInterval / 10.0
+            this.AutoLevelInterval := intervalSeconds * 1000
             
             ; Get the list of selected formation seats
             this.SelectedSeats := IC_ChampLevelPanel_Functions.GetSelectedSeats()
@@ -154,15 +167,26 @@ class IC_ChampLevelPanel_Component
     ; ------------------------------------------------------------------------
     ; Updates the auto-leveling interval from the GUI slider.
     ; If auto-leveling is active, restarts the timer with the new interval.
+    ; 
+    ; Note: Slider range is 5-50 (representing 0.5-5.0 seconds in tenths)
     ; ------------------------------------------------------------------------
     UpdateInterval()
     {
-        ; Get new interval value from slider
-        GuiControlGet, interval, ICScriptHub:, IC_ChampLevelPanel_Interval
-        GuiControl, ICScriptHub:, IC_ChampLevelPanel_IntervalText, %interval% sec
+        ; Safety: Don't process during initial GUI construction
+        if (!this.IsInitialized)
+            return
+        
+        ; Get raw value from slider (in tenths: 5 = 0.5 sec, 50 = 5.0 sec)
+        GuiControlGet, rawInterval, ICScriptHub:, IC_ChampLevelPanel_Interval
+        
+        ; Convert to seconds
+        intervalSeconds := rawInterval / 10.0
+        
+        ; Update display text
+        GuiControl, ICScriptHub:, IC_ChampLevelPanel_IntervalText, %intervalSeconds% sec
         
         ; Update stored interval value (convert seconds to milliseconds)
-        this.AutoLevelInterval := interval * 1000
+        this.AutoLevelInterval := intervalSeconds * 1000
         
         ; If auto-leveling is active, restart timer with new interval
         if (this.AutoLevelActive)

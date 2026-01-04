@@ -80,7 +80,7 @@ Gui, ICScriptHub:Add, Text, x+15 yp+8 w180 vIC_ChampLevelPanel_StatusText, Statu
 
 ; Update interval controls
 Gui, ICScriptHub:Add, Text, x15 y+20, Interval between key presses (seconds):
-Gui, ICScriptHub:Add, Slider, x15 y+5 w180 h30 vIC_ChampLevelPanel_Interval Range1-5 TickInterval1 ToolTip gIC_ChampLevelPanel_IntervalChanged, 1
+Gui, ICScriptHub:Add, Slider, x15 y+5 w180 h30 vIC_ChampLevelPanel_Interval Range5-50 TickInterval5 ToolTip gIC_ChampLevelPanel_IntervalChanged, 10
 Gui, ICScriptHub:Add, Text, x+10 yp+5 w60 vIC_ChampLevelPanel_IntervalText Center, 1 sec
 
 ; Tooltips
@@ -193,6 +193,10 @@ return
 
 ; Slider change handler
 IC_ChampLevelPanel_IntervalChanged:
+    GuiControlGet, rawInterval, ICScriptHub:, IC_ChampLevelPanel_Interval
+    ; Slider is in tenths (5-50), convert to seconds (0.5-5.0)
+    intervalSeconds := rawInterval / 10.0
+    GuiControl, ICScriptHub:, IC_ChampLevelPanel_IntervalText, %intervalSeconds% sec
     g_ChampLevelPanel.UpdateInterval()
 return
 
@@ -237,3 +241,12 @@ return
 IC_ChampLevelPanel_PinChanged:
     g_ChampLevelPanel.CheckPinLimits()
 return
+
+; ############################################################
+;           Finish Initialization After GUI Ready
+; ############################################################
+; CRITICAL: This must be at the end of the GUI file
+; Enables component functionality after all GUI elements are created
+; This prevents spurious slider/button events during GUI construction
+g_ChampLevelPanel.FinishInitialization()
+

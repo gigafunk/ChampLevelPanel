@@ -131,18 +131,14 @@ class IC_ChampLevelPanel_Functions
     ;   2. Initialize key maps and process connection
     ;   3. Validate game is running and seats are selected
     ;   4. For each burst round:
-    ;      a. Refresh memory to get current game state
-    ;      b. For each selected seat:
-    ;         - Extract seat number from F-key
-    ;         - Check if champion exists and has upgrades
-    ;         - Send F-key if champion is deployed and upgradeable
+    ;      a. Send F-key for each selected seat (always at least once)
+    ;      b. This handles level 1 champions and edge cases
     ;
     ; Notes:
-    ;   - Only levels champions that are:
-    ;     * Not benched (actively in formation)
-    ;     * Have upgrades available (green upgrade button)
+    ;   - Sends F-keys unconditionally (game ignores invalid presses)
     ;   - Uses DirectedInput for reliable key sending
     ;   - Includes delays to prevent input congestion
+    ;   - Pattern matches BrivGemFarm's proven approach
     ; ------------------------------------------------------------------------
     LevelUpSelectedChampions()
     {
@@ -195,85 +191,18 @@ class IC_ChampLevelPanel_Functions
             g_SF.Memory.OpenProcessReader()
             
             ; Process each selected seat
+            ; We ALWAYS send the F-key at least once (matching BrivGemFarm pattern)
+            ; This fixes issues with level 1 champions and edge cases
             for index, key in selectedSeats
             {
-                ; Extract seat number from F-key string
-                ; Converts "{F1}" -> "1", "{F10}" -> "10", "{F12}" -> "12"
-                seatNum := this._ExtractSeatNumber(key)
+                ; Send the F-key using DirectedInput
+                ; The game will ignore it if the champion can't be leveled
+                g_SF.DirectedInput(,,key)
                 
-                ; Check if this seat should be leveled
-                if (this._ShouldLevelSeat(seatNum))
-                {
-                    ; Send the F-key using DirectedInput
-                    ; Syntax: DirectedInput(hold, release, keys)
-                    ; Empty params for hold/release = normal key press
-                    g_SF.DirectedInput(,,key)
-                    
-                    ; Brief delay between key presses to prevent input congestion
-                    Sleep, % this.SLEEP_BETWEEN_KEYS
-                }
+                ; Brief delay between key presses to prevent input congestion
+                Sleep, % this.SLEEP_BETWEEN_KEYS
             }
         }
-    }
-    
-    ; ------------------------------------------------------------------------
-    ; Method: _ExtractSeatNumber (PRIVATE)
-    ; ------------------------------------------------------------------------
-    ; Extracts the seat number from an F-key string.
-    ;
-    ; Parameters:
-    ;   key - F-key string in format "{F#}" where # is 1-12
-    ;
-    ; Returns:
-    ;   Integer - Seat number (1-12)
-    ;
-    ; Examples:
-    ;   "{F1}"  -> 1
-    ;   "{F10}" -> 10
-    ;   "{F12}" -> 12
-    ; ------------------------------------------------------------------------
-    _ExtractSeatNumber(key)
-    {
-        ; Remove "{F" prefix
-        seatNum := StrReplace(key, "{F", "")
-        ; Remove "}" suffix
-        seatNum := StrReplace(seatNum, "}", "")
-        return seatNum
-    }
-    
-    ; ------------------------------------------------------------------------
-    ; Method: _ShouldLevelSeat (PRIVATE)
-    ; ------------------------------------------------------------------------
-    ; Determines if a seat should be leveled based on champion state.
-    ;
-    ; Parameters:
-    ;   seatNum - Formation seat number (1-12)
-    ;
-    ; Returns:
-    ;   Boolean - True if seat should be leveled, false otherwise
-    ;
-    ; Leveling Requirements:
-    ;   1. Champion exists in seat (champID > 0)
-    ;   2. Champion is not benched (actively in formation)
-    ;   3. Champion has upgrades available (not fully upgraded)
-    ; ------------------------------------------------------------------------
-    _ShouldLevelSeat(seatNum)
-    {
-        ; Get champion ID for this seat
-        champID := g_SF.Memory.ReadSelectedChampIDBySeat(seatNum)
-        
-        ; If no champion in seat, don't level
-        if (champID <= 0)
-            return false
-        
-        ; Check if champion is benched (not in active formation)
-        isBenched := g_SF.Memory.ReadChampBenchedByID(champID)
-        
-        ; Check if champion has bought their last available upgrade
-        boughtLastUpgrade := g_SF.Memory.ReadBoughtLastUpgradeBySeat(seatNum)
-        
-        ; Level if champion is deployed and has upgrades available
-        return (!isBenched && !boughtLastUpgrade)
     }
     
     ; ========================================================================
@@ -323,10 +252,9 @@ class IC_ChampLevelPanel_Functions
     ; Only checks boxes for champions that are actively deployed (not benched).
     ;
     ; Algorithm:
-    ;   For each seat (1-12):
-    ;     1. Read which champion occupies the seat
-    ;     2. Check if champion is deployed or benched
-    ;     3. Check checkbox if deployed, uncheck if benched/empty
+    ;   1. Get array of champion IDs currently in formation
+    ;   2. For each seat, check if its champion is in that array
+    ;   3. Check box if deployed, uncheck if not
     ;
     ; Use Cases:
     ;   - After gem farm loads a favorite formation
@@ -334,7 +262,8 @@ class IC_ChampLevelPanel_Functions
     ;   - To quickly select only active champions
     ;
     ; Notes:
-    ;   - Requires game to be running
+    ;   - Uses GetCurrentFormation() instead of ReadChampBenchedByID()
+    ;   - This avoids false negatives with level 1 champions
     ;   - Reads directly from game memory for accuracy
     ; ------------------------------------------------------------------------
     RefreshFormationCheckboxes()
@@ -353,6 +282,17 @@ class IC_ChampLevelPanel_Functions
             return
         }
         
+        ; Get the current formation (array of champion IDs actually in formation)
+        ; This is more reliable than checking bench status, especially for level 1 champs
+        currentFormation := g_SF.Memory.GetCurrentFormation()
+        
+        ; Validate we got a valid formation array
+        if (!IsObject(currentFormation))
+        {
+            MsgBox, Could not read formation from game memory.
+            return
+        }
+        
         ; Process all 12 formation seats
         Loop, 12
         {
@@ -363,11 +303,10 @@ class IC_ChampLevelPanel_Functions
             
             if (champID > 0)
             {
-                ; Champion exists - check if deployed or benched
-                isBenched := g_SF.Memory.ReadChampBenchedByID(champID)
+                ; Check if this champion is in the current formation
+                isInFormation := g_SF.IsChampInFormation(champID, currentFormation)
                 
-                ; Update checkbox based on bench status
-                if (!isBenched)
+                if (isInFormation)
                 {
                     ; Champion is actively deployed - check the box
                     GuiControl, ICScriptHub:, IC_ChampLevelPanel_Seat%seatNum%, 1

@@ -16,7 +16,7 @@
 ;   - KeyHelper (for virtual key mapping)
 ;
 ; Author: AI-assisted development
-; License: MIT (adjust as needed for your project)
+; License: MIT 
 ; Version: 0.1.0
 ; ============================================================================
 

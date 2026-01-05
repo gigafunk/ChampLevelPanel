@@ -1,4 +1,4 @@
-; IC Champion Level Panel Addon Loader
+; IC Champion Level Panel Loader
 ; This file tells IC Script Hub how to load the addon
 
 #Include %A_LineFile%\..\IC_ChampLevelPanel_Component.ahk

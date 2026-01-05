@@ -18,7 +18,7 @@ A QoL addon for IC Script Hub that provides controls for leveling champions usin
 3. Click "Refresh Formation" to auto-select deployed champions
 4. Choose your leveling mode
 
-### Refresh Formation Button
+### Refresh Button
 Click this to automatically:
 - Check boxes for champions currently deployed (in play)
 - Uncheck boxes for benched champions

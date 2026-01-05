@@ -5,8 +5,6 @@
 ### Overview
 Low skill level-quality addon for IC Script Hub providing champion leveling controls with multiplicative stacking calculator.
 
----
-
 ## Major Features Implemented
 
 ### 1. Champion Leveling System

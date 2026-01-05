@@ -11,14 +11,14 @@
 ;   - Continuous auto-leveling (rotate through selected champions)
 ;   - Smart formation detection (auto-detect deployed vs benched)
 ;   - Multiplicative stacking calculator with history tracking
-;   - Pin/unpin calculation results for comparison
+
 ;
 ; Dependencies:
 ;   - IC_ChampLevelPanel_Functions.ahk
 ;   - IC Script Hub framework
 ;
 ; Author: AI-assisted development
-; License: MIT (adjust as needed for your project)
+; License: MIT 
 ; Version: 0.1.0
 ; ============================================================================
 

@@ -3,7 +3,7 @@
 ## Version 0.1.0 - Initial Release
 
 ### Overview
-Low skill level-quality addon for IC Script Hub providing intelligent champion leveling controls with multiplicative stacking calculator.
+Low skill level-quality addon for IC Script Hub providing champion leveling controls with multiplicative stacking calculator.
 
 ---
 
